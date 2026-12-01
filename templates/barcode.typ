@@ -67,5 +67,6 @@
       text(size: 8pt, fill: rgb("#555555"), [ISBN 바코드 자리])))
   }
   v(1.8mm)
-  text(size: 9.5pt, weight: "bold", fill: white, if price != none { [값 #(price)원] } else { [값 NN,000원] })
+  // bottom-edge 를 descender 로: 기본(baseline)이면 쪽 경계가 기준선에 붙어 쉼표 꼬리가 잘려 "25.000"처럼 보인다
+  text(size: 9.5pt, weight: "bold", fill: white, bottom-edge: "descender", if price != none { [값 #(price)원] } else { [값 NN,000원] })
 }

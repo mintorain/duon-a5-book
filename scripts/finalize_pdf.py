@@ -17,7 +17,7 @@ import pymupdf
 BOOK = Path(sys.argv[1])
 OUT = Path(sys.argv[2])
 SRC = BOOK / "final" / f"{BOOK.name}.pdf"
-CH_NUM_RE = re.compile(r"^제?\d+장\s")
+CH_NUM_RE = re.compile(r"^제?\d+장\.?\s")   # "1장 제목"·"1장. 제목" 둘 다
 
 
 def norm(s):
@@ -92,7 +92,7 @@ def main():
     doc.set_metadata({
         "title": book["title"],
         "author": book.get("author", ""),
-        "subject": f"{book.get('subtitle', '')} | {col.get('publisher_full', book.get('publisher', ''))} | ISBN {isbn}",
+        "subject": f"{book.get('subtitle') or ''} | {col.get('publisher_full', book.get('publisher', ''))} | ISBN {isbn}",
         "keywords": ", ".join(book.get("keywords", []) + [f"ISBN {isbn}"]),   # book.json keywords
         "creator": col.get("publisher_full", book.get("publisher", "")),
         "producer": "Typst · bookforge practical-a5",

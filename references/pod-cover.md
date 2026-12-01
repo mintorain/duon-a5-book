@@ -59,9 +59,10 @@ python ~/.claude/skills/duon-a5-book/scripts/pod_spread.py <책폴더>/POD표지
 | `spine_mm` | 인쇄소 값으로 책등 고정 (없으면 계산) |
 | `flap_mm` | 날개 폭 (기본 100) |
 | `front` / `back` | 앞·뒤표지 낱면 154×216 (PNG 또는 PDF) |
-| `spine` | `title`·`sub`·`authors`·`publisher`·`bg`·`fg`·`sub_fg`·`accent` |
+| `spine` | `title`·`sub`·`authors`·`publisher`·`bg`·`fg`·`sub_fg`·`accent` · 공저자 전원 표기 시 `authors_pt`(글자 크기)·`authors_right_mm`(출판사와 간격, 기본 26) |
 | `front_flap` / `back_flap` | `heading`, `items`([이름, 설명] 또는 문단 문자열), `foot`(아래 줄) |
 | `flap_bg` | 날개 바탕색 |
+| `cmyk` | true = 그림·색을 CMYK(DeviceCMYK)로 바꿔 넣는다. 변환은 MuPDF 내장 프로필(남색 0,24,56 → C97 M85 Y46 K58, 잉크 총량 300% 이하). Windows `RSWOP.icm`(Agfa SWOP)은 진한 남색을 K95 거의 검정으로 바꾸므로 쓰지 않는다 (2026-10-27 『AI 거버넌스 실무지침서』) |
 
 ## 5. 확인
 
@@ -80,6 +81,7 @@ python ~/.claude/skills/duon-a5-book/scripts/pod_spread.py <책폴더>/POD표지
 - 책등은 **늘이지 않는다** — 원본 책등 글자를 새 책등 가운데 놓고 남는 폭은 책등 바탕색(원본에서 색 추출)으로 채운다. 책등 폭은 POD 내지 PDF 쪽수에서 계산.
 - 바코드 + 정가: `templates/barcode.typ`(투명 바탕, EAN-13+EAN-5; ISBN 없으면 52×30mm "ISBN 바코드 자리" 상자) 를 typst 로 만들어 뒷표지 빈 면에 얹는다. ISBN 이 나오면 `--isbn --addon` 으로 다시 만들고 zxing 으로 판독.
 - TrimBox = 사방 3mm 안, BleedBox = 전체.
+- 인쇄 파일 바코드는 `templates/barcode.typ` 벡터(회색 1채널=K)로 그린다. 국립중앙도서관 발급 바코드 PDF 는 RGB 그림이라 CMYK 표지에 RGB 가 섞인다. 발급 파일은 부가기호·정가 판독 대조용(`zxingcpp.read_barcodes(..., ean_add_on_symbol=EanAddOnSymbol.Require)`).
 - 스크립트: `scripts/pod_reassemble.py` (황혜진 책 tools/pod_cover.py 사본 — SRC_* 칸 좌표·SPINE_RGB·BARCODE_AT·INNER 를 책마다 바꾼다)
   `python pod_reassemble.py [--isbn 979… --addon 03810] [--price 15,000] [--spine 11.5] OUT.pdf`
 - 출력 파일명에 실제 펼침 크기를 쓰고(`…_펼침_513.5x216_검토본.pdf`), 쪽수가 바뀌면 책등·파일명을 함께 바꾼다. 디자이너에게 바뀐 책등 폭을 알린다.
