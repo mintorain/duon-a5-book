@@ -1,12 +1,42 @@
 ---
 name: duon-a5-book
-description: 두온교육 A5(148×210) 전자책 PDF 제작 — 저자가 준 원고(PDF 또는 한글 HWPX)를 원문 무수정으로 옮겨 bookforge practical-a5 스타일(KoPub 돋움, 런인 장 머리, 부 전면 간지, 실습 프롬프트 패널, 2쪽 목차, 저자 카드, QR 특별선물 면, 두온 판권·로고)로 재조판하고 QC 게이트·북마크·도서정보까지 마친다. "A5 도서 제작", "A5 전자책 만들어줘", "원고를 A5로 조판", "두온교육 스타일로 책 만들어줘", "지난번 글로벌 마케팅 책 스타일로", "출판용 PDF로 만들어줘", "한글 문서를 전자책으로", "hwpx 원고를 A5 PDF로", "POD 종이책 표지 만들어줘", "책등 사이즈 알려줘", "날개 표지 펼침면", "디자이너 펼침 표지 점검", "종이책 POD 내지와 전자책 같이", "장표지 추가" 같은 요청에 사용(종이책 표지는 아르떼 210g 날개 표지·백색모조 100g 내지 기본). 주제만 있고 원고가 없으면 bookforge 스킬(topic 모드)을 쓴다.
+description: 두온교육 1인 저자 A5 도서 PDF 제작. 기본 구조 「표지(챗GPT 이미지 + 두온 로고) → 저자 소개 → 차례 → 프롤로그 → 장표지와 본문(장마다 새 면) → 에필로그 → 판권 → 뒷표지(챗GPT 이미지 + 바코드 자리 + 로고)」로 조판하고 교정·교열 검토 뒤 최종본까지 낸다. 저자가 준 원고(PDF 또는 한글 HWPX)를 원문 무수정으로 옮겨 bookforge practical-a5 스타일(KoPub 돋움, 런인 장 머리, 부 전면 간지, 실습 프롬프트 패널, 2쪽 목차, 저자 카드, QR 특별선물 면, 두온 판권·로고)로 재조판하고 QC 게이트·북마크·도서정보까지 마친다. "A5 도서 제작", "A5 전자책 만들어줘", "원고를 A5로 조판", "두온교육 스타일로 책 만들어줘", "지난번 글로벌 마케팅 책 스타일로", "출판용 PDF로 만들어줘", "한글 문서를 전자책으로", "hwpx 원고를 A5 PDF로", "POD 종이책 표지 만들어줘", "책등 사이즈 알려줘", "날개 표지 펼침면", "디자이너 펼침 표지 점검", "종이책 POD 내지와 전자책 같이", "장표지 추가" 같은 요청에 사용(종이책 표지는 아르떼 210g 날개 표지·백색모조 100g 내지 기본). 주제만 있고 원고가 없으면 bookforge 스킬(topic 모드)을 쓴다. 여러 저자 공저는 duon-coauthor-book 을 쓴다.
 ---
 
 # 두온교육 A5 도서 제작 (duon-a5-book)
 
 원고 PDF·HWPX → A5 상업도서급 전자책 PDF. 첫 적용작: 최재용 『AI 에이전트 활용 글로벌 마케팅』(PDF 원고, 84쪽, 2026-09-24) · 김은아 『AI는 우리 브랜드를 어떻게 말하는가』(HWPX 원고·표 85개, 167쪽, 2026-09-26).
 **원칙: 원고 문장은 바꾸지 않는다.** 바꾸는 것은 디자인과, 사용자가 승인한 삭제(`deletions.json`)·추가(저자 약력·특별 선물)뿐이며 변환기가 매번 문자 단위로 검증한다.
+
+## ★ 1인 저자 기본 구조 (2026-12-19 기본값, layout "solo-basic")
+
+| 순서 | 구성 | 비고 |
+|---|---|---|
+| 1 | 표지 | 챗GPT 이미지 + 두온교육 출판사 로고 |
+| 2 | 저자 소개 | 차례 앞 카드 |
+| 3 | 목차 | 한 면 차례, 넘치면 두세 면(자동) |
+| 4 | 프롤로그 | 원고 첫 장(「프롤로그」「들어가며」) |
+| 5 | 본문 | 장마다 장표지 → 본문, 장마다 새 면 |
+| 6 | 에필로그 | 원고 끝 장(「에필로그」「나가며」「맺음말」) |
+| 7 | 판권 | 두온 판권 양식 |
+| 8 | 뒷표지 | 챗GPT 이미지(바코드 자리 비움) + 로고 + ISBN 바코드 |
+| 마무리 | 교정·교열 검토 → 최종본 | `references/proofreading.md` |
+
+상세·프롬프트 틀·검증 기준: **`references/solo-basic.md`**. 새 책은 아래 순서로 한다(기존 단계 번호는 아래 본문).
+1. 0단계 사전 점검 + `grep -c "solo-basic" ~/bookforge/scripts/build.py`·`grep -c "front: none" ~/bookforge/styles/practical-154/theme.typ` 가 둘 다 1 이상(아니면 `git -C ~/bookforge apply <SK>/references/bookforge-scripts-layout.patch` 로 build.py·md2typ.py 를, `… bookforge-practical154-solo.patch` 로 practical-154 테마를 고친다. 스크립트 패치는 공저 스킬의 것과 같은 파일이라 한 번만 적용)
+2. 2단계 프로젝트 만들기에서 `book.json` 은 **`<SK>/templates/book-solo.json`** 을 복사(practical-154·layout·장표지·장마다 새 면), `tools/` 에 `cover_art.typ`·`backcover_art.typ`·`barcode.typ` 복사
+3. 3·4단계 변환(PDF 또는 HWPX) → 원문 검증 OK, 5단계 출판용 정리
+4. `python3 <SK>/scripts/assemble_solo.py <슬러그>` → `qc/structure.txt` 경고 0 확인(프롤로그 처음·에필로그 끝·「N장」 제목·저자 소개)
+5. 표지: 챗GPT 이미지 앞·뒤 2장 생성(`references/solo-basic.md` 프롬프트 틀) → `assets/cover-gpt.png`·`assets/backcover-gpt.png`, 한글 글자 확인
+   ```bash
+   cd <슬러그> && F="--root . --font-path ~/bookforge/assets/fonts --ignore-system-fonts"
+   typst compile $F --ppi 300 tools/cover_art.typ assets/cover.png
+   typst compile $F tools/backcover_art.typ qc/backcover.pdf
+   ```
+   `pageroles.json` = 1면 `FULL_BLEED_PLATE`(표지)
+6. 7단계 빌드·게이트·넘침·쪽번호 좌우 → 8단계 시각 검수 → 9단계 `finalize_pdf.py`(뒷표지를 붙이고 북마크 표지·저자 소개·차례·장·판권·뒷표지) → 파일명 `…_검토본.pdf`
+7. **교정·교열 검토**(`references/proofreading.md`): 후보 `qc/proofread.json` → 승인 → `assemble_solo.py` 부터 다시 → 반영 내역 `qc/proofread_applied.md`
+8. ISBN 확정: `book.json` `colophon.isbn`·`back.isbn`(13자리)·`back.addon`·`back.price` → 뒷표지 다시 렌더 → 바코드 판독(zxing) → 빌드·마무리 → 파일명 **「최종본」**
 
 `<SK>` = 이 스킬 폴더(`~/.claude/skills/duon-a5-book`), `<BF>` = bookforge(`~/bookforge`, 포크 mintorain/bookforge 의 `feature/practical-a5` 브랜치).
 모든 python 호출 앞에 `PYTHONUTF8=1`. 한글 결과는 콘솔 대신 파일로 쓰고 Read 로 본다.
@@ -32,14 +62,15 @@ mkdir -p <work>/<영문-슬러그>/{assets,chapters,diagrams,qc,tools}
 cp <SK>/templates/book.json <work>/<슬러그>/book.json
 cp <SK>/assets/logo_duonedu.png <work>/<슬러그>/assets/logo_duon.png
 ```
-`assets/`에 `cover.png`(표지), `qr.png`, `author.png`(저자 사진, 이전 도서 PDF 에서 추출 가능)를 넣는다. 폴더명은 영문(최종 PDF 파일명이 폴더명).
+`assets/`에 `cover.png`(표지), `qr.png`, `author.png`(저자 사진, 이전 도서 PDF 에서 추출 가능)를 넣는다.
+**1인 저자 기본 구조(기본값)**: `book.json` 은 `templates/book-solo.json` 을 복사하고, 표지는 `cover.png` 를 직접 넣지 않고 챗GPT 그림 `assets/cover-gpt.png`·`assets/backcover-gpt.png` 를 넣어 `tools/cover_art.typ` 로 만든다(위 ★ 절, `references/solo-basic.md`). `qr.png` 는 필요 없다. 폴더명은 영문(최종 PDF 파일명이 폴더명).
 
 ## 3. 원고 프로파일 → 설정
 
 ```bash
 python3 <SK>/scripts/profile_pdf.py <원고.pdf> <슬러그>/qc/profile.txt
 ```
-결과를 Read 해서 `book.json` 의 `manuscript` 를 채운다: `source`, `skip_pages`(표지·원고 목차), `sizes`(chapter/part/section/panel/body/ref/running_head), `full_x1`, `prompt_title_regex`, `author_title`, `gift`(추가 요청의 특별 선물 문구·URL). 템플릿 값은 첫 책의 실측값이다. 서지값(`title`·`colophon` 등)도 채운다 — 판권 표준은 `references/publishing.md` §2.
+결과를 Read 해서 `book.json` 의 `manuscript` 를 채운다: `source`, `skip_pages`(표지·원고 목차), `sizes`(chapter/part/section/panel/body/ref/running_head), `full_x1`, `prompt_title_regex`, `author_title`, `gift`(추가 요청의 특별 선물 문구·URL. 1인 저자 기본 구조는 구성에 선물 면이 없으므로 null). 템플릿 값은 첫 책의 실측값이다. 서지값(`title`·`colophon` 등)도 채운다. 판권 표준은 `references/publishing.md` §2.
 
 ### HWPX 원고일 때 (3단계 대신)
 
@@ -171,6 +202,7 @@ python3 <SK>/scripts/finalize_pdf.py <슬러그> "<작업폴더>/<도서명>_A5_
 | 키 | 기본 | 쓰는 때 |
 |---|---|---|
 | `toc_depth` | 1 | 2 = 장 아래 절(`##`)까지 차례에 싣는다 — 장 10개 안팎·절 100개 이상 책 |
+| `toc_pages` | 2 (solo-basic 은 "auto") | "auto" = 차례를 한 면에 싣고, 넘치면 두 면, 그래도 넘치면 세 면으로 늘린다(practical-154, 장 차례 전용, 2026-12-19). 없으면 종전처럼 정확히 두 면 |
 | `table_style` | `"plain"` | `"banded"` = 남색 머리 행(흰 글자) + 줄무늬 행 — 표가 많은 실무서 |
 | `para_spacing_rows` | 1.0 | 문단 간격(격자 행). 1~2줄 짧은 문단이 많아 G8-STRETCH 가 많으면 0.35~0.5 (쪽수 약 10% 감소) — 규격 변경이라 사용자 확인 |
 | `author_card_size` | 10.5 | 약력이 길면 9.8 안팎으로 낮춰 저자 카드를 한 면에 |

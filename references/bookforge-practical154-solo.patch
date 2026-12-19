@@ -1,0 +1,144 @@
+diff --git a/styles/practical-154/theme.typ b/styles/practical-154/theme.typ
+index 70b5a1e..d5259c4 100644
+--- a/styles/practical-154/theme.typ
++++ b/styles/practical-154/theme.typ
+@@ -384,9 +384,100 @@
+   })
+ }
+ 
++// ---- 면 수 자동 차례(book.json "toc_pages": "auto", solo-basic 기본, 2026-12-19) ----------------
++// 한 면에 들어가면 한 면, 넘치면 두 면, 그래도 넘치면 세 면(그 이상도 같은 방식)으로 늘린다.
++// 각 행의 실제 높이를 재서 최소 간격(toc-auto-min)으로 면 수를 정하고, 여러 면이면 면별 채움이
++// 가장 고르게 되는 곳에서 나눈다. 행 간격은 면을 채우되 toc-auto-max 를 넘기지 않는다(위 정렬).
++#let toc-auto-min = 3.6mm
++#let toc-auto-max = 8mm
++#let toc-auto-w(it) = if it.value.kind == "part" { 2.2 } else { 1.0 }
++// 한 면 분량의 필요 높이(최소 간격 기준)
++#let toc-auto-need(hs, ws, a, b) = {
++  let s = hs.slice(a, b).sum(default: 0pt)
++  if b - a > 1 { s += ws.slice(a + 1, b).sum() * toc-auto-min }
++  s
++}
++// 면 나눔 경계 목록(끝 포함)을 고른다: 면 수 p 를 1부터 늘려 모든 면이 들어가는 가장 고른 나눔
++#let toc-auto-split(hs, ws, caps) = {
++  let n = hs.len()
++  let cap(i) = caps.at(calc.min(i, caps.len() - 1))
++  // 경계 후보를 재귀로 훑는다(항목 수십 개·면 1~3개라 충분히 빠르다)
++  let search(start, page, p) = {
++    if page == p - 1 {
++      let need = toc-auto-need(hs, ws, start, n)
++      if need <= cap(page) { return ((n,), need / cap(page), need / cap(page)) }
++      return none
++    }
++    let best = none
++    for b in range(start + 1, n) {
++      let need = toc-auto-need(hs, ws, start, b)
++      if need > cap(page) { break }
++      let rest = search(b, page + 1, p)
++      if rest != none {
++        let r = need / cap(page)
++        let (bs, lo, hi) = rest
++        let cand = ((b,) + bs, calc.min(lo, r), calc.max(hi, r))
++        if best == none or (cand.at(2) - cand.at(1)) < (best.at(2) - best.at(1)) { best = cand }
++      }
++    }
++    best
++  }
++  for p in range(1, n + 1) {
++    let r = search(0, 0, p)
++    if r != none { return r.at(0) }
++  }
++  (n,)
++}
++#let toc-auto-column(items, hs, ws, t, height) = block(width: 100%, height: height, breakable: false, {
++  set par(justify: false, first-line-indent: 0em, leading: 0.55em, spacing: 0pt)
++  show link: it => text(fill: fm-ink, it)
++  let wsum = ws.slice(1).sum(default: 0)
++  let u = if wsum > 0 { calc.min((height - hs.sum()) / wsum, toc-auto-max) } else { 0pt }
++  for (i, it) in items.enumerate() {
++    if i > 0 { v(ws.at(i) * u) }
++    toc-row(it, t)
++  }
++})
++#let a5-toc-auto(meta, t, title: "차례") = {
++  let body-h = t.trim.h - t.margin.top - t.margin.bottom
++  let body-w = t.trim.w - t.margin.left - t.margin.right
++  let head-h = 33mm
++  context {
++    let items = query(selector(<bf-part>).or(<bf-ch>))
++    let hs = items.map(it => measure(width: body-w, {
++      set par(justify: false, first-line-indent: 0em, leading: 0.55em, spacing: 0pt)
++      toc-row(it, t)
++    }).height)
++    let ws = items.map(toc-auto-w)
++    let caps = (body-h - head-h, body-h)
++    let ends = toc-auto-split(hs, ws, caps)
++    let start = 0
++    for (pi, e) in ends.enumerate() {
++      let h = if pi == 0 { body-h - head-h } else { body-h }
++      page(header: none, footer: none, fill: fm-bg, {
++        set par(justify: false, first-line-indent: 0em)
++        if pi == 0 {
++          block(height: head-h, width: 100%, below: 0pt, {
++            place(top + left, text(font: t.sans-font, size: 8pt, weight: "bold", tracking: 0.26em,
++              fill: fm-deep, "CONTENTS"))
++            place(top + left, dy: 6.5mm, text(font: t.display-font, size: 23pt, weight: "bold",
++              tracking: -0.03em, fill: fm-ink, top-edge: "cap-height", title))
++            place(top + left, dy: 24mm, rect(width: 100%, height: 1.6pt, fill: fm-headrule))
++          })
++        }
++        toc-auto-column(items.slice(start, e), hs.slice(start, e), ws.slice(start, e), t, h)
++      })
++      start = e
++    }
++  }
++}
++
+ #let a5-toc(meta, t, title: "차례") = {
+   if meta.at("toc_depth", default: 1) == 2 and meta.at("toc_fill", default: false) { return a5-toc-fill(meta, t, title: title) }
+   if meta.at("toc_depth", default: 1) == 2 { return a5-toc-deep(meta, t, title: title) }
++  if meta.at("toc_pages", default: if meta.at("layout", default: none) == "solo-basic" { "auto" } else { 2 }) == "auto" {
++    return a5-toc-auto(meta, t, title: title)
++  }
+   let body-h = t.trim.h - t.margin.top - t.margin.bottom
+   let head-h = 33mm
+   page(header: none, footer: none, fill: fm-bg, context {
+@@ -695,7 +786,7 @@
+ 
+ // ---- 마스터 래퍼: base.book()에서 표지·속표지·목차·러닝푸터 교체 -----------------------
+ #let book(meta: (:), tokens: (:), cover: none, toc: true, toc-title: "차례",
+-          toc-cols: 1, body) = {
++          toc-cols: 1, front: none, body) = {
+   let t = merged(tokens)
+ 
+   set document(title: meta.at("title", default: "무제"), author: meta.at("author", default: "bookforge"))
+@@ -739,8 +830,8 @@
+                            number-width: "tabular", str(pn))
+         if calc.odd(pn) { h(1fr); chap; h(2.6mm); page-no }
+         else            { page-no; h(2.6mm); chap; h(1fr) }   // 홀수쪽 오른쪽 정렬·짝수쪽 왼쪽 정렬(2026-10-19 이신우 지시)
+-      } else if query(selector(<bf-author>).before(here())).len() > 0 {
+-        // 저자 소개 면: 장 라벨 없이 쪽번호만
++      } else if query(selector(<bf-author>).before(here())).len() > 0 and meta.at("layout", default: none) != "solo-basic" {
++        // 저자 소개 면: 장 라벨 없이 쪽번호만. solo-basic 은 저자 소개가 번호 없는 차례 앞이라 비운다(2026-12-19)
+         let page-no = text(size: 8pt, weight: "bold", fill: t.brand, number-width: "tabular", str(pn))
+         if calc.odd(pn) { h(1fr); page-no } else { page-no; h(1fr) }
+       }
+@@ -821,9 +912,15 @@
+   }
+ 
+   if cover != none { cover }
+-  a5-title-page(meta, t)
+-  // book.json "title_verso_blank": true → 속표지 뒷면을 빈 면으로(종이책, 2026-10-19 이신우 지시)
+-  if meta.at("title_verso_blank", default: false) { page(header: none, footer: none, fill: t.paper, []) }
++  // layout solo-basic(2026-12-19, 두온 1인 저자 기본 구조): 표지 → 저자 소개 → 차례 → 본문 → 판권.
++  // 속표지는 book.json "title_page": true 일 때만. 저자 소개 카드는 build.py 가 front 로 넘긴다.
++  let solo = meta.at("layout", default: none) == "solo-basic"
++  if not solo or meta.at("title_page", default: false) {
++    a5-title-page(meta, t)
++    // book.json "title_verso_blank": true → 속표지 뒷면을 빈 면으로(종이책, 2026-10-19 이신우 지시)
++    if meta.at("title_verso_blank", default: false) { page(header: none, footer: none, fill: t.paper, []) }
++  }
++  if front != none { pagebreak(weak: true); front; pagebreak(weak: true) }
+   if toc { a5-toc(meta, t, title: toc-title) }
+ 
+   body

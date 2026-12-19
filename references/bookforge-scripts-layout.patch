@@ -1,0 +1,76 @@
+diff --git a/scripts/build.py b/scripts/build.py
+index 79fb122..75e9d3f 100644
+--- a/scripts/build.py
++++ b/scripts/build.py
+@@ -83,7 +83,7 @@ def render_diagrams(book_dir: Path, book: dict):
+ 
+ def build_typst(book_dir: Path, book: dict, outline: dict, style_dir: Path, tokens: dict):
+     sys.path.insert(0, str(SKILL / "scripts"))
+-    from md2typ import convert_chapter
++    from md2typ import convert_chapter, convert_front
+ 
+     ts = book_dir / "typeset"
+     style_snap = ts / "_style"
+@@ -126,12 +126,28 @@ def build_typst(book_dir: Path, book: dict, outline: dict, style_dir: Path, toke
+                            encoding="utf-8")
+         includes.append(f'#include "chapters/{dst.name}"')
+ 
+-    main = "\n".join([
+-        '#import "_style/theme.typ": *',
+-        "#show: book.with(meta: meta, tokens: theme-tokens, cover: make-cover(meta), toc: true)",
+-        *includes,
+-        "#colophon(meta, TT)",
+-    ])
++    # book.json "layout" (2026-12-19, 두온 기본 구조). 저자 소개 카드 원고는 outline.json "front".
++    #   "coauthor-basic": 속표지 → 저자 소개 → 차례 → 본문. 표지·판권면은 싣지 않는다.
++    #   "solo-basic": 표지 → 저자 소개 → 차례 → 본문(프롤로그·장·에필로그) → 판권.
++    #                 속표지는 theme 이 book.json "title_page" 로 정한다. 뒷표지는 마무리 단계에서 붙인다.
++    # layout 이 없으면 종전 그대로(표지 → 속표지 → 차례 → 본문 → 판권).
++    layout = book.get("layout")
++    if layout in ("coauthor-basic", "solo-basic"):
++        front_arg = ""
++        if outline.get("front"):
++            fsrc = book_dir / "chapters" / outline["front"]
++            if not fsrc.exists():
++                die(f"front file missing: {fsrc}")
++            fdst = chap_out / "_front.typ"
++            convert_front(fsrc, fdst)
++            front_arg = ', front: include "chapters/_front.typ"'
++        cover_arg = "none" if layout == "coauthor-basic" else "make-cover(meta)"
++        head = f"#show: book.with(meta: meta, tokens: theme-tokens, cover: {cover_arg}, toc: true{front_arg})"
++        tail = [] if layout == "coauthor-basic" else ["#colophon(meta, TT)"]
++    else:
++        head = "#show: book.with(meta: meta, tokens: theme-tokens, cover: make-cover(meta), toc: true)"
++        tail = ["#colophon(meta, TT)"]
++    main = "\n".join(['#import "_style/theme.typ": *', head, *includes, *tail])
+     (ts / "main.typ").write_text(main, encoding="utf-8")
+ 
+     out = book_dir / "draft" / "book.pdf"
+diff --git a/scripts/md2typ.py b/scripts/md2typ.py
+index 31594bb..b31d67f 100644
+--- a/scripts/md2typ.py
++++ b/scripts/md2typ.py
+@@ -346,6 +346,23 @@ def convert_chapter(md_path: Path, out_path: Path, title: str, summary: str | No
+         parts.insert(1, f'#bf-chapter("{content_escape(title)}"{s})\n')
+     out_path.write_text("\n".join(parts), encoding="utf-8")
+ 
++def convert_front(md_path: Path, out_path: Path, img_prefix: str = "../../assets/") -> None:
++    """앞부속(저자 소개 카드 등) 원고 → Typst. 장 머리(bf-chapter)를 만들지 않는다 —
++    장 시작 면·차례 행·쪽번호 되감기가 생기면 안 되는 면이다(layout coauthor-basic)."""
++    md = md_path.read_text(encoding="utf-8")
++    ctx = {"chapter_emitted": True, "title_raw": "", "summary": None,
++           "img_prefix": img_prefix, "diagrams_dir": None, "fig_widths": None}
++    parts = ['#import "../_style/theme.typ": *\n']
++    for seg in split_callouts(md):
++        if seg[0] == "md":
++            parts.append(render_tokens(MD.parse(seg[1]), ctx))
++        else:
++            _, kind, title_c, body = seg
++            inner = render_tokens(MD.parse(body), ctx).strip()
++            targ = f"title: [{esc(title_c)}], " if title_c else ""
++            parts.append(f'#bf-callout(kind: "{kind}", {targ})[{inner}]\n'.replace(", )", ")"))
++    out_path.write_text("\n".join(parts), encoding="utf-8")
++
+ if __name__ == "__main__":
+     src, dst = Path(sys.argv[1]), Path(sys.argv[2])
+     title = sys.argv[3] if len(sys.argv) > 3 else src.stem
