@@ -25,7 +25,7 @@ description: 두온교육 1인 저자 A5 도서 PDF 제작. 기본 구조 「표
 | 마무리 | 교정·교열 검토 → 최종본 | `references/proofreading.md` |
 
 상세·프롬프트 틀·검증 기준: **`references/solo-basic.md`**. 새 책은 아래 순서로 한다(기존 단계 번호는 아래 본문).
-1. 0단계 사전 점검 + `grep -c "solo-basic" ~/bookforge/scripts/build.py`·`grep -c "front: none" ~/bookforge/styles/practical-154/theme.typ` 가 둘 다 1 이상(아니면 `git -C ~/bookforge apply <SK>/references/bookforge-scripts-layout.patch` 로 build.py·md2typ.py 를, `… bookforge-practical154-solo.patch` 로 practical-154 테마를 고친다. 스크립트 패치는 공저 스킬의 것과 같은 파일이라 한 번만 적용)
+1. 0단계 사전 점검 + `grep -c "solo-basic" ~/bookforge/scripts/build.py`·`grep -c "front: none" ~/bookforge/styles/practical-154/theme.typ`·`grep -c "figure_placement" ~/bookforge/styles/practical-154/theme.typ` 가 셋 다 1 이상(아니면 `git -C ~/bookforge apply <SK>/references/bookforge-scripts-layout.patch` 로 build.py·md2typ.py 를, `… bookforge-practical154-solo.patch` 로 practical-154 테마를 고친다. 스크립트 패치는 공저 스킬의 것과 같은 파일이라 한 번만 적용)
 2. 2단계 프로젝트 만들기에서 `book.json` 은 **`<SK>/templates/book-solo.json`** 을 복사(practical-154·layout·장표지·장마다 새 면), `tools/` 에 `cover_art.typ`·`backcover_art.typ`·`barcode.typ` 복사
 3. 3·4단계 변환(PDF 또는 HWPX) → 원문 검증 OK, 5단계 출판용 정리
    **제출 묶음(zip)으로 온 원고**는 변환 대신 `python3 <SK>/scripts/intake_solo.py <슬러그> "<제출_<이름>_<시각>.zip>"` → `qc/intake_verify.txt` 가 **OK 제출 원고 ↔ chapters 일치**. 묶음 원본은 `src/submission/`, `chapters/ch-NN.md`·`outline.json`·`front/author.md`·`assets/author.png`·그림 `assets/fig-NN` 을 만들고, book.json 제목·부제·저자가 템플릿 자리값이면 채운다. 이 경우 pdf2chapters·hwpx2chapters 는 돌리지 않는다(chapters 가 덮인다). 수정본 zip 도 같은 명령(이전 묶음 `src/old/<시각>/`, 바뀐 줄 `qc/revision_diff.txt`) → 4단계부터 다시

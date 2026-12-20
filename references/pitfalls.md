@@ -5,7 +5,9 @@
 | 증상 | 원인 | 해법 |
 |---|---|---|
 | `file not found ... assets/author.png` 로 빌드 실패 | 사진 없는 제출 묶음인데 book.json `author_photo` 가 템플릿 기본값 그대로 | 2026-12-20 `intake_solo.py` 가 비움. 예전 책은 `author_photo` 를 null 로 |
-| 매뉴얼북에서 따라 하기 단계와 화면 그림이 다른 면으로 갈라짐, G7-FRAME 드리프트 | 그림이 `placement: auto` 로 떠다님 | book.json `figure_placement: "inline"` + `figure_width_pct: 75` (solo-basic.md) |
+| 매뉴얼북에서 따라 하기 단계와 화면 그림이 다른 면으로 갈라짐, G7-FRAME 드리프트 | 그림이 `placement: auto` 로 떠다님 | book.json `figure_placement: "inline"` (solo-basic.md) |
+| 표 제목이 「표 3-1 표 1 …」로 번호 두 번, 장 번호도 틀림(프롤로그를 1장으로 셈) | 원고 캡션의 「표 1」 위에 엔진이 자동 번호를 덧붙임 | 2026-12-20 테마 수정: 캡션이 「표 N」·「표 N-M」으로 시작하면 자동 번호 생략 |
+| 품질 검사 FAIL 로 `final/` 이 없어 `finalize_pdf.py` 가 멈춤 | 짧은 장 끝 면(G7-TAIL) | 문장 조정 금지. 확인 뒤 `CH_CLOSE_APPROVED` (solo-basic.md) |
 | 모든 장 머리 위에 13mm 빈 띠, G7-FRAME 드리프트 | 북마크용 숨은 제목 `hide(block(heading))`이 heading 위아래 간격을 흐름에 남김 | `place(top + left, hide(heading(...)))` 로 흐름 밖에 |
 | `layout did not converge`, 목차 쪽번호 1~2쪽 어긋남(G14-A) | `here().position()` 으로 남은 공간을 재서 pagebreak | 고정 높이 예약 블록 `block(height: 48mm, breakable:false)` + `v(-48mm)` 를 sticky 머리 **뒤**에 |
 | 면 맨 위 장 머리가 36pt 내려앉음 | 예약 블록을 머리 **앞**에 두면 앞 문단 간격이 새 면으로 따라감 | 예약 블록은 머리 뒤 |

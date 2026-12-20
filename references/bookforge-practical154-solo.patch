@@ -1,5 +1,5 @@
 diff --git a/styles/practical-154/theme.typ b/styles/practical-154/theme.typ
-index 70b5a1e..c56ca7f 100644
+index 70b5a1e..75f6c50 100644
 --- a/styles/practical-154/theme.typ
 +++ b/styles/practical-154/theme.typ
 @@ -384,9 +384,100 @@
@@ -142,7 +142,7 @@ index 70b5a1e..c56ca7f 100644
    if toc { a5-toc(meta, t, title: toc-title) }
  
    body
-@@ -894,7 +991,14 @@
+@@ -894,7 +991,16 @@
    else { callout(kind: kind, title: title, t: TT, body) }
  }
  #let bf-stat(value, label) = stat(value, label, t: TT)
@@ -153,11 +153,37 @@ index 70b5a1e..c56ca7f 100644
 +  let pct = meta.at("figure_width_pct", default: none)
 +  let width = if width == 100% and pct != none { pct * 1% } else { width }
 +  let placement = if meta.at("figure_placement", default: "auto") == "inline" { none } else { auto }
-+  bookfig(path, caption: caption, source: source, width: width, placement: placement, t: TT)
++  let fig = bookfig(path, caption: caption, source: source, width: width, placement: placement, t: TT)
++  // 제자리 그림은 위아래를 격자 1행으로 묶는다(기본 간격은 약 2행이라 화면 그림이 많은 면에 빈 띠가 생김)
++  if placement == none { block(width: 100%, above: grid-pitch * 0.75, below: grid-pitch * 0.75, fig) } else { fig }
 +}
  // 표 위아래 = 격자 1행(문단·패널과 같은 리듬)
  // 짧은 표(판면 높이의 55% 이하)는 쪼개지 않는다 — 면 끝에 머리 행 + 한두 행만 남고 나머지가
  // 다음 면으로 넘어가는 모양을 막는다(2026-09-26 GEO 책). 긴 표는 쪼개되 머리 행이 반복된다.
+@@ -902,6 +1008,22 @@
+   let tw = TT.trim.w - TT.margin.left - TT.margin.right
+   let h = measure(body, width: tw).height
+   let keep = h <= 0.55 * (TT.trim.h - TT.margin.top - TT.margin.bottom)
++  // 원고 캡션이 이미 "표 1 …"·"표 4-9 …"로 시작하면 자동 번호를 붙이지 않는다(번호 이중 표기 방지, 2026-12-20).
++  // 그 밖의 캡션은 종전대로 bf-tbl-base 가 "표 장-순번"을 붙인다.
++  let s = if caption != none { plain-text(caption) } else { "" }
++  let m = s.match(regex("^(표\\s*[0-9A-Z]+(-[0-9]+)?\\.?)\\s+"))
+   block(width: 100%, above: grid-pitch, below: grid-pitch, breakable: not keep,
+-    bf-tbl-base(caption: caption, source: source, t: TT, body))
++    if m == none { bf-tbl-base(caption: caption, source: source, t: TT, body) } else {
++      block(sticky: true, below: 2mm, {
++        set par(justify: false, first-line-indent: 0em)
++        text(font: TT.sans-font, size: 8.5pt, weight: "semibold", fill: TT.brand, m.captures.at(0))
++        box(width: 0.6em)
++        text(font: TT.sans-font, size: 8.5pt, fill: TT.ink, s.slice(m.end))
++      })
++      body
++      if source != none {
++        v(1.5mm)
++        text(font: TT.sans-font, size: 7.5pt, fill: TT.muted, [자료: #source])
++      }
++    })
+ }
 diff --git a/templates/base.typ b/templates/base.typ
 index be5757b..0901684 100644
 --- a/templates/base.typ
