@@ -1,4 +1,6 @@
-# duon-a5-book
+# duon-a5-book (편집팀용)
+
+> 저자가 자기 원고를 쓰고 점검해 제출하는 스킬은 공개 저장소 [duon-author-writer](https://github.com/mintorain/duon-author-writer) 에 있습니다. 저자가 보낸 제출 묶음(zip)은 `scripts/intake_solo.py` 로 접수합니다.
 
 두온교육 A5(148×210mm) 전자책 제작 스킬(Claude Code). 저자 원고(PDF 또는 한글 HWPX)를 원문 무수정으로 옮겨 bookforge `practical-a5` 스타일로 재조판하고, QC 게이트·북마크·판권·도서정보까지 마칩니다. 사용법과 절차는 [SKILL.md](SKILL.md).
 
@@ -24,7 +26,7 @@ git -C ~/bookforge checkout feature/practical-a5
 | 경로 | 내용 |
 |---|---|
 | `SKILL.md` | 10단계 제작 절차, 디자인 규격 |
-| `scripts/` | `profile_pdf.py` 원고 실측 · `pdf2chapters.py` PDF 변환·원문 검증 · `hwpx2chapters.py` HWPX 실측(`--profile`)·변환·원문 검증 · `overflow_check.py` 줄넘침·표 칸 조각 줄 검사 · `montage.py` 몽타주 · `finalize_pdf.py` 북마크·문서 정보 |
+| `scripts/` | `intake_solo.py` 저자 제출 묶음 접수·글자 대조 · `assemble_solo.py` 1인 저자 기본 구조 조립 · `profile_pdf.py` 원고 실측 · `pdf2chapters.py` PDF 변환·원문 검증 · `hwpx2chapters.py` HWPX 실측(`--profile`)·변환·원문 검증 · `overflow_check.py` 줄넘침·표 칸 조각 줄 검사 · `montage.py` 몽타주 · `finalize_pdf.py` 북마크·문서 정보 |
 | `templates/book.json` | 책 설정 틀(두온교육 판권 표준 포함) |
 | `templates/cover.typ` | 표지 이미지가 없을 때 쓰는 타이포 표지(book.json 에서 글자를 읽음) |
 | `references/` | `pitfalls.md` 조판 함정과 해법 · `publishing.md` 삭제 기준·판권·표지·도서정보·라이선스 |

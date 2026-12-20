@@ -1,9 +1,11 @@
 ---
 name: duon-a5-book
-description: 두온교육 1인 저자 A5 도서 PDF 제작. 기본 구조 「표지(챗GPT 이미지 + 두온 로고) → 저자 소개 → 차례 → 프롤로그 → 장표지와 본문(장마다 새 면) → 에필로그 → 판권 → 뒷표지(챗GPT 이미지 + 바코드 자리 + 로고)」로 조판하고 교정·교열 검토 뒤 최종본까지 낸다. 저자가 준 원고(PDF 또는 한글 HWPX)를 원문 무수정으로 옮겨 bookforge practical-a5 스타일(KoPub 돋움, 런인 장 머리, 부 전면 간지, 실습 프롬프트 패널, 2쪽 목차, 저자 카드, QR 특별선물 면, 두온 판권·로고)로 재조판하고 QC 게이트·북마크·도서정보까지 마친다. "A5 도서 제작", "A5 전자책 만들어줘", "원고를 A5로 조판", "두온교육 스타일로 책 만들어줘", "지난번 글로벌 마케팅 책 스타일로", "출판용 PDF로 만들어줘", "한글 문서를 전자책으로", "hwpx 원고를 A5 PDF로", "POD 종이책 표지 만들어줘", "책등 사이즈 알려줘", "날개 표지 펼침면", "디자이너 펼침 표지 점검", "종이책 POD 내지와 전자책 같이", "장표지 추가" 같은 요청에 사용(종이책 표지는 아르떼 210g 날개 표지·백색모조 100g 내지 기본). 주제만 있고 원고가 없으면 bookforge 스킬(topic 모드)을 쓴다. 여러 저자 공저는 duon-coauthor-book 을 쓴다.
+description: 두온교육 1인 저자 A5 도서 PDF 제작. 기본 구조 「표지(챗GPT 이미지 + 두온 로고) → 저자 소개 → 차례 → 프롤로그 → 장표지와 본문(장마다 새 면) → 에필로그 → 판권 → 뒷표지(챗GPT 이미지 + 바코드 자리 + 로고)」로 조판하고 교정·교열 검토 뒤 최종본까지 낸다. 저자가 준 원고(PDF 또는 한글 HWPX)를 원문 무수정으로 옮겨 bookforge practical-a5 스타일(KoPub 돋움, 런인 장 머리, 부 전면 간지, 실습 프롬프트 패널, 2쪽 목차, 저자 카드, QR 특별선물 면, 두온 판권·로고)로 재조판하고 QC 게이트·북마크·도서정보까지 마친다. "A5 도서 제작", "A5 전자책 만들어줘", "원고를 A5로 조판", "두온교육 스타일로 책 만들어줘", "지난번 글로벌 마케팅 책 스타일로", "출판용 PDF로 만들어줘", "한글 문서를 전자책으로", "hwpx 원고를 A5 PDF로", "POD 종이책 표지 만들어줘", "책등 사이즈 알려줘", "날개 표지 펼침면", "디자이너 펼침 표지 점검", "종이책 POD 내지와 전자책 같이", "장표지 추가", "저자 제출 묶음 받았어" 같은 요청에 사용. 저자용 스킬(duon-author-writer)이 만든 제출 묶음(zip)은 intake_solo.py 로 바로 접수한다. 저자가 자기 원고를 쓰고 점검하는 일은 duon-author-writer 가 한다. 종이책 표지는 아르떼 210g 날개 표지·백색모조 100g 내지가 기본이다. 주제만 있고 원고가 없으면 bookforge 스킬(topic 모드)을 쓴다. 여러 저자 공저는 duon-coauthor-book 을 쓴다.
 ---
 
-# 두온교육 A5 도서 제작 (duon-a5-book)
+# 두온교육 A5 도서 제작 (duon-a5-book, 편집팀용)
+
+저자는 저자용 스킬 **duon-author-writer**(공개 저장소 github.com/mintorain/duon-author-writer)로 프롤로그·장별 원고·에필로그·저자 소개를 두온 형식에 맞춰 쓰고 점검한 뒤 제출 묶음(zip)을 보낸다. 이 스킬은 출판사 편집팀이 그 묶음(또는 PDF·HWPX 원고)을 받아 책으로 만든다.
 
 원고 PDF·HWPX → A5 상업도서급 전자책 PDF. 첫 적용작: 최재용 『AI 에이전트 활용 글로벌 마케팅』(PDF 원고, 84쪽, 2026-09-24) · 김은아 『AI는 우리 브랜드를 어떻게 말하는가』(HWPX 원고·표 85개, 167쪽, 2026-09-26).
 **원칙: 원고 문장은 바꾸지 않는다.** 바꾸는 것은 디자인과, 사용자가 승인한 삭제(`deletions.json`)·추가(저자 약력·특별 선물)뿐이며 변환기가 매번 문자 단위로 검증한다.
@@ -26,6 +28,7 @@ description: 두온교육 1인 저자 A5 도서 PDF 제작. 기본 구조 「표
 1. 0단계 사전 점검 + `grep -c "solo-basic" ~/bookforge/scripts/build.py`·`grep -c "front: none" ~/bookforge/styles/practical-154/theme.typ` 가 둘 다 1 이상(아니면 `git -C ~/bookforge apply <SK>/references/bookforge-scripts-layout.patch` 로 build.py·md2typ.py 를, `… bookforge-practical154-solo.patch` 로 practical-154 테마를 고친다. 스크립트 패치는 공저 스킬의 것과 같은 파일이라 한 번만 적용)
 2. 2단계 프로젝트 만들기에서 `book.json` 은 **`<SK>/templates/book-solo.json`** 을 복사(practical-154·layout·장표지·장마다 새 면), `tools/` 에 `cover_art.typ`·`backcover_art.typ`·`barcode.typ` 복사
 3. 3·4단계 변환(PDF 또는 HWPX) → 원문 검증 OK, 5단계 출판용 정리
+   **제출 묶음(zip)으로 온 원고**는 변환 대신 `python3 <SK>/scripts/intake_solo.py <슬러그> "<제출_<이름>_<시각>.zip>"` → `qc/intake_verify.txt` 가 **OK 제출 원고 ↔ chapters 일치**. 묶음 원본은 `src/submission/`, `chapters/ch-NN.md`·`outline.json`·`front/author.md`·`assets/author.png`·그림 `assets/fig-NN` 을 만들고, book.json 제목·부제·저자가 템플릿 자리값이면 채운다. 이 경우 pdf2chapters·hwpx2chapters 는 돌리지 않는다(chapters 가 덮인다). 수정본 zip 도 같은 명령(이전 묶음 `src/old/<시각>/`, 바뀐 줄 `qc/revision_diff.txt`) → 4단계부터 다시
 4. `python3 <SK>/scripts/assemble_solo.py <슬러그>` → `qc/structure.txt` 경고 0 확인(프롤로그 처음·에필로그 끝·「N장」 제목·저자 소개)
 5. 표지: 챗GPT 이미지 앞·뒤 2장 생성(`references/solo-basic.md` 프롬프트 틀) → `assets/cover-gpt.png`·`assets/backcover-gpt.png`, 한글 글자 확인
    ```bash
