@@ -27,6 +27,16 @@
 "backcover_art": {"logo_h_mm": 6, "barcode_right_mm": 12, "barcode_bottom_mm": 14}
 ```
 
+- 저자 사진: `assets/author.png` 가 없으면 `intake_solo.py` 가 `author_photo` 를 null 로 비운다(사진 없이 저자 소개만 그림). 사진이 나중에 오면 다시 접수하면 채워진다
+
+### 매뉴얼북(화면 그림이 많은 따라 하기 책) 선택 키 (2026-12-20 연습 원고 실측)
+
+```json
+"figure_placement": "inline", "figure_width_pct": 75
+```
+- `figure_placement: "inline"`: 그림을 위·아래로 떠다니게 하지 않고 본문 그 자리(따라 하기 단계 바로 아래)에 둔다. 기본값 `auto` 로 두면 그림이 다음 면 머리로 밀려 단계와 그림이 떨어진다
+- `figure_width_pct`: 판면 폭 대비 %. 화면 캡처를 전폭으로 두면 면당 그림 1장만 들어가 빈 띠가 생긴다. 75 에서 qc_gate FAIL 이 3건(짧은 꼬리 면)으로 가장 적었고 100 은 5건, 65 는 4건이었다. 남는 짧은 꼬리 면은 문단·그림 순서 조정이나 사유 코드로 처리하고 눈으로 확인한다
+
 ## 표지 이미지 (챗GPT)
 
 생성 경로는 둘 중 하나. 결과 파일 이름만 맞추면 뒤 단계는 같다.

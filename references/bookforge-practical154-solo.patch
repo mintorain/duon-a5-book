@@ -1,5 +1,5 @@
 diff --git a/styles/practical-154/theme.typ b/styles/practical-154/theme.typ
-index 70b5a1e..d5259c4 100644
+index 70b5a1e..c56ca7f 100644
 --- a/styles/practical-154/theme.typ
 +++ b/styles/practical-154/theme.typ
 @@ -384,9 +384,100 @@
@@ -142,3 +142,40 @@ index 70b5a1e..d5259c4 100644
    if toc { a5-toc(meta, t, title: toc-title) }
  
    body
+@@ -894,7 +991,14 @@
+   else { callout(kind: kind, title: title, t: TT, body) }
+ }
+ #let bf-stat(value, label) = stat(value, label, t: TT)
+-#let bf-fig(path, caption: none, source: none, width: 100%) = bookfig(path, caption: caption, source: source, width: width, t: TT)
++// 매뉴얼북 화면 그림(2026-12-20): book.json "figure_width_pct"(예: 75)는 전폭 그림만 줄이고(도해 사이드카 mm 폭은 그대로),
++// "figure_placement": "inline" 이면 그림을 떠다니게 하지 않고 본문 그 자리(따라 하기 단계 아래)에 둔다.
++#let bf-fig(path, caption: none, source: none, width: 100%) = {
++  let pct = meta.at("figure_width_pct", default: none)
++  let width = if width == 100% and pct != none { pct * 1% } else { width }
++  let placement = if meta.at("figure_placement", default: "auto") == "inline" { none } else { auto }
++  bookfig(path, caption: caption, source: source, width: width, placement: placement, t: TT)
++}
+ // 표 위아래 = 격자 1행(문단·패널과 같은 리듬)
+ // 짧은 표(판면 높이의 55% 이하)는 쪼개지 않는다 — 면 끝에 머리 행 + 한두 행만 남고 나머지가
+ // 다음 면으로 넘어가는 모양을 막는다(2026-09-26 GEO 책). 긴 표는 쪼개되 머리 행이 반복된다.
+diff --git a/templates/base.typ b/templates/base.typ
+index be5757b..0901684 100644
+--- a/templates/base.typ
++++ b/templates/base.typ
+@@ -120,13 +120,14 @@
+ }
+ 
+ // ---- figures ----------------------------------------------------------------
+-#let bookfig(path, caption: none, source: none, width: 100%, t: (:)) = {
++#let bookfig(path, caption: none, source: none, width: 100%, placement: auto, t: (:)) = {
+   let t = merged(t)
+   // placement: auto — 본문에서 가까운 상/하단으로 부동. bottom 고정은 도해가
+   // 단독면으로 떨어질 때 상단 마진 아래가 통째로 비는 구멍을 만든다(시각 판정 C).
+   // 인라인 배치는 도해 이월로 앞 면이 반백(G7-MID)이라 부동 자체는 유지.
++  // placement: none 이면 본문 그 자리(매뉴얼북 따라 하기 단계 옆). book.json "figure_placement": "inline"
+   figure(
+-    placement: auto,
++    placement: placement,
+     image(path, width: width),
+     caption: if caption != none {
+       // 캡션·표·그림 규약: 그림 번호 없음, "▲ " + Light 7.5pt, 출처는 다음 줄 "출처 : <이름>"

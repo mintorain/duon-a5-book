@@ -137,6 +137,14 @@ if bp.exists():
         if meta.get(src_k) and book.get(k) in (None, "", PLACEHOLDER[k]):
             book[k] = meta[src_k]
             changed.append(k)
+    # 사진이 없는데 템플릿의 "author_photo" 가 남아 있으면 빌드가 파일을 못 찾고 멈춘다(2026-12-20 실측)
+    has_photo = (BOOK / "assets" / "author.png").exists()
+    if has_photo and not book.get("author_photo"):
+        book["author_photo"] = "author.png"
+        changed.append("author_photo")
+    elif not has_photo and book.get("author_photo"):
+        book["author_photo"] = None
+        changed.append("author_photo(사진 없음 → 비움)")
     if changed:
         bp.write_text(json.dumps(book, ensure_ascii=False, indent=2), encoding="utf-8")
         notes.append("book.json 에 원고정보 반영: " + ", ".join(changed))
