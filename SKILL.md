@@ -41,8 +41,22 @@ description: 두온교육 1인 저자 A5 도서 PDF 제작. 기본 구조 「표
 7. **교정·교열 검토**(`references/proofreading.md`): 후보 `qc/proofread.json` → 승인 → `assemble_solo.py` 부터 다시 → 반영 내역 `qc/proofread_applied.md`
 8. ISBN 확정: `book.json` `colophon.isbn`·`back.isbn`(13자리)·`back.addon`·`back.price` → 뒷표지 다시 렌더 → 바코드 판독(zxing) → 빌드·마무리 → 파일명 **「최종본」**
 
-`<SK>` = 이 스킬 폴더(`~/.claude/skills/duon-a5-book`), `<BF>` = bookforge(`~/bookforge`, 포크 mintorain/bookforge 의 `feature/practical-a5` 브랜치).
+`<SK>` = 이 SKILL.md 가 있는 폴더(Claude Code `~/.claude/skills/duon-a5-book`, 코덱스 `~/.agents/skills/duon-a5-book` 또는 `~/.codex/skills/duon-a5-book`), `<BF>` = bookforge(`~/bookforge`, 포크 mintorain/bookforge 의 `feature/practical-a5` 브랜치).
 모든 python 호출 앞에 `PYTHONUTF8=1`. 한글 결과는 콘솔 대신 파일로 쓰고 Read 로 본다.
+
+### 코덱스에서 쓸 때
+
+절차와 스크립트는 같다. 아래만 바꿔 읽는다.
+
+| 본문 표현 | 코덱스에서 |
+|---|---|
+| Read 로 본다 | 글 파일은 UTF-8 로 열어 읽고, 몽타주 PNG 는 이미지 보기 도구로 연다. 이미지를 볼 수 없으면 시각 검수를 마쳤다고 하지 말고 사용자에게 확인을 부탁한다 |
+| 서브에이전트(general-purpose) | 하위 에이전트를 쓸 수 없으면 직접 `chapters/*.md` 를 차례로 읽는다 |
+| 힉스필드 절차 | 연결돼 있지 않으면 챗GPT 이미지나 `templates/cover.typ` 로 만든다 |
+| bash 명령 | 윈도우 PowerShell 이 아니라 Git Bash 로 실행한다. `python3` 이 없으면 `python` |
+| `book-info` 스킬 | `$book-info` (저장소 github.com/mintorain/book-info, 비공개) |
+
+원고가 네트워크 드라이브에 있어 명령 실행이 실패하면(윈도우 267 오류) C 드라이브로 복사해서 작업하고 결과만 되돌려 둔다.
 
 ## 0. 사전 점검 (빠뜨리면 빌드가 조용히 틀어진다)
 

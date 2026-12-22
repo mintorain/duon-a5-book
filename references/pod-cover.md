@@ -46,7 +46,7 @@
 ## 4. 조립 스크립트
 
 ```bash
-python ~/.claude/skills/duon-a5-book/scripts/pod_spread.py <책폴더>/POD표지_펼침면.json
+python <SK>/scripts/pod_spread.py <책폴더>/POD표지_펼침면.json
 ```
 
 출력: `<out>.pdf`(인쇄용) · `<out>.png`(300dpi) · `<out>_가이드.png`(접는 선 하늘색·재단선 자홍색·안전 여백 주황 상자).

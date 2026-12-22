@@ -1,0 +1,6 @@
+interface:
+  display_name: "두온 A5 도서 조판"
+  short_description: "1인 저자 원고를 A5 책 PDF로 조판"
+  default_prompt: "$duon-a5-book 이 폴더의 원고를 A5 책으로 조판해줘"
+policy:
+  allow_implicit_invocation: true
