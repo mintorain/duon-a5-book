@@ -54,7 +54,7 @@ description: 두온교육 1인 저자 A5 도서 PDF 제작. 기본 구조 「표
 | 서브에이전트(general-purpose) | 하위 에이전트를 쓸 수 없으면 직접 `chapters/*.md` 를 차례로 읽는다 |
 | 힉스필드 절차 | 연결돼 있지 않으면 챗GPT 이미지나 `templates/cover.typ` 로 만든다 |
 | bash 명령 | 윈도우 PowerShell 이 아니라 Git Bash 로 실행한다. `python3` 이 없으면 `python` |
-| `book-info` 스킬 | `$book-info` (저장소 github.com/mintorain/book-info, 비공개) |
+| `book-info` 스킬 | `$book-info` (저장소 github.com/mintorain/book-info) |
 
 원고가 네트워크 드라이브에 있어 명령 실행이 실패하면(윈도우 267 오류) C 드라이브로 복사해서 작업하고 결과만 되돌려 둔다.
 
