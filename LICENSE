@@ -1,0 +1,41 @@
+저작권 및 이용 조건
+
+Copyright (c) 2026 두온교육(주). All rights reserved.
+
+이 저장소의 모든 파일(스킬 문서, 양식, 설정 파일)의 저작권은 두온교육(주)에 있습니다.
+
+1. 허용
+   - 개인 학습과 비상업적 목적으로 원본 그대로 내려받아 설치하고 사용하는 것
+   - 두온교육(주)이 발행하는 도서를 제작하는 데 사용하는 것
+
+2. 금지
+   - 수정·변경: 내용을 고치거나 번역, 편집, 재구성하여 2차적 저작물을 만드는 것
+   - 상업적 이용: 판매, 유료 강의·유료 서비스·영리 업무에 사용하는 것
+   - 저작권 표시와 이 이용 조건을 지우거나 바꾸는 것
+
+3. 예외
+   위 2항의 이용은 두온교육(주)의 사전 서면 허락을 받은 경우에만 할 수 있습니다.
+
+4. 이 조건에서 제외되는 것
+   - references/bookforge-practical154-solo.patch, references/bookforge-scripts-layout.patch
+     bookforge(Copyright (c) 2026 gongnyang, MIT License)를 바탕으로 한 파일이며 MIT License 를 따릅니다.
+     원문: https://github.com/mintorain/bookforge/blob/feature/practical-a5/LICENSE
+   - 이 스킬로 조판한 책의 원고: 권리는 각 저자에게 있습니다.
+   - 두온교육 로고(assets/logo_duonedu.png): 두온교육(주)이 발행하는 도서에만 쓸 수 있습니다.
+
+5. 기타
+   - 여기에 적지 않은 권리는 모두 두온교육(주)에 있습니다.
+   - 이 저장소는 있는 그대로 제공되며, 사용 결과에 대해 보증하지 않습니다.
+   - GitHub 이용약관이 공개 저장소에 대해 정한 열람과 포크 기능은 그 약관을 따릅니다.
+
+문의: 두온교육(주) 070-5089-5960
+
+---
+
+English summary (the Korean text above prevails)
+
+Copyright (c) 2026 Duon Education Co., Ltd. All rights reserved.
+You may download and use the unmodified files for personal, non-commercial purposes only.
+Modification, derivative works, and commercial use are prohibited without prior written permission.
+Exceptions: production of books published by Duon Education is permitted. The two bookforge patch files under references/ are based on bookforge (Copyright (c) 2026 gongnyang) and remain under the MIT License.
+This is not an open source license.
