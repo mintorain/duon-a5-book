@@ -4,7 +4,7 @@
 
 | 순서 | 구성 | 만드는 곳 |
 |---|---|---|
-| 1 | 표지 | 챗GPT 이미지(`assets/cover-gpt.png`) + 두온교육 출판사 로고 → `tools/cover_art.typ` → `assets/cover.png` |
+| 1 | 표지 | 챗GPT 이미지(`assets/cover-gpt.png`) + 두온교육 로고 → `tools/cover_art.typ` → `assets/cover.png` |
 | 2 | 저자 소개 | 원고의 저자 소개 장(없으면 `front/author.md`) → `assemble_solo.py` 가 차례 앞 카드로 |
 | 3 | 목차 | 테마 차례(장·프롤로그·에필로그). **면 수 자동**: 한 면에 들어가면 한 면, 넘치면 두 면, 그래도 넘치면 세 면(`"toc_pages": "auto"`, solo-basic 기본). `toc_depth: 2` 면 절까지 넣고 면을 넘겨 흐른다 |
 | 4 | 프롤로그 | 원고 첫 장. 제목이 「프롤로그…」「들어가며…」 |

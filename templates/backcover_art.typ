@@ -1,4 +1,4 @@
-// 두온교육 1인 저자 뒷표지: 챗GPT 이미지(assets/backcover-gpt.png) + 두온교육 출판사 로고 + ISBN 바코드 자리.
+// 두온교육 1인 저자 뒷표지: 챗GPT 이미지(assets/backcover-gpt.png) + 두온교육 로고 + ISBN 바코드 자리.
 // 책 폴더 tools/ 에 이 파일과 barcode.typ 를 복사한 뒤(책 폴더에서):
 //   typst compile --root . --font-path ~/bookforge/assets/fonts --ignore-system-fonts tools/backcover_art.typ qc/backcover.pdf
 //   (확인용 그림: --ppi 150 … qc/backcover.png)

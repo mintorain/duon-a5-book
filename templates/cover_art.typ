@@ -1,4 +1,4 @@
-// 두온교육 1인 저자 앞표지: 챗GPT 이미지(assets/cover-gpt.png) + 두온교육 출판사 로고.
+// 두온교육 1인 저자 앞표지: 챗GPT 이미지(assets/cover-gpt.png) + 두온교육 로고.
 // 책 폴더 tools/ 에 복사한 뒤(책 폴더에서):
 //   typst compile --root . --font-path ~/bookforge/assets/fonts --ignore-system-fonts --ppi 300 tools/cover_art.typ assets/cover.png
 // 면 크기 = book.json page.w·h(없으면 154×216, practical-154 판형). 그림은 비율이 달라도 면을 꽉 채우고(cover)
